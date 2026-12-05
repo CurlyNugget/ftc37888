@@ -18,6 +18,7 @@ public class SimpleAuto extends LinearOpMode {
     private DcMotorEx backRight = null;
 
     // Shooter Constants & Tuning (matches ShooterTesting / intakeShoot)
+    private static final double INTAKE_POWER = 1.0;
     private static final double TARGET_RPM = 2850.0;
     private static final double SHOOTER_TICKS_PER_REV = 28.0;
 
@@ -32,9 +33,9 @@ public class SimpleAuto extends LinearOpMode {
     private static final double FEED_DURATION_SECONDS = 15.0;
 
     // Movement & Ramp durations
-    private static final double STRAFE_TIME_SECONDS = 1.2; // Adjusted for ~8 inches left strafe
-    private static final double RAMP_UP_TIME_SECONDS = 5.0; // 5 seconds for flywheel to ramp up to 2850 RPM
-    private static final double FORWARD_TIME_SECONDS = 2.5;
+    private static final double STRAFE_TIME_SECONDS = 1.35; // ~9 inches left strafe
+    private static final double RAMP_UP_TIME_SECONDS = 5.0; // 5 seconds for flywheel to charge / ramp up
+    private static final double FORWARD_TIME_SECONDS = 2.1; // ~25 inches forward
     private static final double DRIVE_POWER = 0.5;
 
     @Override
@@ -60,6 +61,13 @@ public class SimpleAuto extends LinearOpMode {
         backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        // Initialize Intake Motor
+        DcMotor intakeMotor = hardwareMap.get(DcMotor.class, "intake_motor");
+        intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intakeMotor.setPower(0.0);
+
         // Initialize Shooter Motor (Shooter uses encoder for velocity PIDF)
         DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "shooter_motor");
         shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -79,13 +87,8 @@ public class SimpleAuto extends LinearOpMode {
 
         if (!opModeIsActive()) return;
 
-        // Phase 1: Strafe left for 8 inches
-        telemetry.addLine("Strafing left for 8 inches...");
-        telemetry.update();
-        strafeLeft(DRIVE_POWER, STRAFE_TIME_SECONDS);
-
-        // Phase 2: Give 5 seconds for the flywheel to ramp up to 2850 RPM
-        telemetry.addData("Status", "Ramping up shooter to 2850 RPM for 5 seconds...");
+        // Phase 1: Charge first for 5 secs (Flywheel ramp up)
+        telemetry.addData("Status", "Charging flywheel to 2850 RPM for 5 seconds...");
         telemetry.update();
 
         double targetTicksPerSec = shooterRpmToTicksPerSec(TARGET_RPM);
@@ -97,53 +100,62 @@ public class SimpleAuto extends LinearOpMode {
         while (opModeIsActive() && rampTimer.seconds() < RAMP_UP_TIME_SECONDS) {
             shooterMotor.setVelocity(targetTicksPerSec);
             double actualRpm = shooterTicksPerSecToRpm(shooterMotor.getVelocity());
-            telemetry.addData("Flywheel Ramping", "Time remaining: %.1f s", RAMP_UP_TIME_SECONDS - rampTimer.seconds());
+            telemetry.addData("Flywheel Charging", "Time remaining: %.1f s", RAMP_UP_TIME_SECONDS - rampTimer.seconds());
             telemetry.addData("Target RPM", "%.0f", TARGET_RPM);
             telemetry.addData("Actual RPM", "%.1f", actualRpm);
             telemetry.update();
         }
 
-        // Phase 3: Run feedThruServo for 15 seconds while maintaining shooter speed (2850 RPM)
-        telemetry.addLine("Flywheel at speed! Running feedThruServo for 15 seconds...");
+        // Phase 2: Intaking starts working + feed thru servo runs for 15 secs
+        telemetry.addLine("Charging complete! Starting intake and feed servo for 15 seconds...");
         telemetry.update();
 
+        intakeMotor.setPower(INTAKE_POWER);
         feedServo.setPower(FEED_SERVO_ACTIVE);
+
         ElapsedTime feedTimer = new ElapsedTime();
         feedTimer.reset();
 
         while (opModeIsActive() && feedTimer.seconds() < FEED_DURATION_SECONDS) {
             shooterMotor.setVelocity(targetTicksPerSec);
+            intakeMotor.setPower(INTAKE_POWER);
             double actualRpm = shooterTicksPerSecToRpm(shooterMotor.getVelocity());
-            telemetry.addData("Feed Phase", "Time remaining: %.1f s", FEED_DURATION_SECONDS - feedTimer.seconds());
+            telemetry.addData("Intake & Shooting", "Time remaining: %.1f s", FEED_DURATION_SECONDS - feedTimer.seconds());
             telemetry.addData("Actual RPM", "%.1f", actualRpm);
             telemetry.update();
         }
 
-        // Stop feed servo and shooter motor
+        // Stop intake, feed servo, and shooter motor
+        intakeMotor.setPower(0.0);
         feedServo.setPower(FEED_SERVO_STOP);
         shooterMotor.setPower(0.0);
 
-        // Phase 4: Drive forward using timer
-        telemetry.addLine("Driving forward...");
+        // Phase 3: Move left 9 inches
+        telemetry.addLine("Moving left 9 inches...");
         telemetry.update();
-        driveForward(DRIVE_POWER, FORWARD_TIME_SECONDS);
+        strafeLeft(DRIVE_POWER, STRAFE_TIME_SECONDS);
+
+        // Phase 4: Move backward 25 inches
+        telemetry.addLine("Moving backward 25 inches...");
+        telemetry.update();
+        driveBackward(DRIVE_POWER, FORWARD_TIME_SECONDS);
 
         // Run completed
         telemetry.addLine("Autonomous completed!");
         telemetry.update();
     }
 
-    private void driveForward(double power, double seconds) {
+    private void driveBackward(double power, double seconds) {
         ElapsedTime timer = new ElapsedTime();
         timer.reset();
 
-        frontLeft.setPower(power);
-        frontRight.setPower(power);
-        backLeft.setPower(power);
-        backRight.setPower(power);
+        frontLeft.setPower(-power);
+        frontRight.setPower(-power);
+        backLeft.setPower(-power);
+        backRight.setPower(-power);
 
         while (opModeIsActive() && timer.seconds() < seconds) {
-            telemetry.addData("Driving Forward", "Time: %.2f / %.2f s", timer.seconds(), seconds);
+            telemetry.addData("Driving Backward", "Time: %.2f / %.2f s", timer.seconds(), seconds);
             telemetry.update();
         }
 
