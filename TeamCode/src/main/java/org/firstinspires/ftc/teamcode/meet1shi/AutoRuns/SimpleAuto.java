@@ -35,7 +35,7 @@ public class SimpleAuto extends LinearOpMode {
     // Movement & Ramp durations
     private static final double STRAFE_TIME_SECONDS = 1.35; // ~9 inches left strafe
     private static final double RAMP_UP_TIME_SECONDS = 5.0; // 5 seconds for flywheel to charge / ramp up
-    private static final double FORWARD_TIME_SECONDS = 2.1; // ~25 inches forward
+    private static final double BACKWARD_TIME_SECONDS = 2.7; // ~32 inches backward
     private static final double DRIVE_POWER = 0.5;
 
     @Override
@@ -135,10 +135,10 @@ public class SimpleAuto extends LinearOpMode {
         telemetry.update();
         strafeLeft(DRIVE_POWER, STRAFE_TIME_SECONDS);
 
-        // Phase 4: Move backward 25 inches
-        telemetry.addLine("Moving backward 25 inches...");
+        // Phase 4: Move backward 32 inches
+        telemetry.addLine("Moving backward 32 inches...");
         telemetry.update();
-        driveBackward(DRIVE_POWER, FORWARD_TIME_SECONDS);
+        driveBackward(DRIVE_POWER, BACKWARD_TIME_SECONDS);
 
         // Run completed
         telemetry.addLine("Autonomous completed!");
