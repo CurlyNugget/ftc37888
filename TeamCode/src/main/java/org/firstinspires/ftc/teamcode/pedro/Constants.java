@@ -5,6 +5,7 @@ import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Matrix;
+import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
 import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
@@ -18,6 +19,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
 
+    /** Stores the robot's last known field pose at the end of Autonomous for TeleOp handoff. */
+    public static Pose lastAutoPose = null;
+
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("front_left");
         c.frontRightName.set("front_right");
@@ -29,16 +33,25 @@ public class Constants {
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
-    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
-        c.name.set("pinpoint");
-        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        c.xPodOffset.set(8.179105623500554);
-        c.yPodOffset.set(-7.203879168653113);
-        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
-        c.globalDistanceUnit.set(DistanceUnit.INCH);
-        c.offsetUnits.set(DistanceUnit.INCH);
-    });
+    private static PinpointConfig createLocalizerConfig(PinpointLocalizer.ResetMode resetMode) {
+        return new PinpointConfig(c -> {
+            c.name.set("pinpoint");
+            c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
+            c.xPodOffset.set(8.179105623500554);
+            c.yPodOffset.set(-7.203879168653113);
+            c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+            c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+            c.globalDistanceUnit.set(DistanceUnit.INCH);
+            c.offsetUnits.set(DistanceUnit.INCH);
+            c.resetMode.set(resetMode);
+        });
+    }
+
+    public static PinpointConfig localizerConfig =
+            createLocalizerConfig(PinpointLocalizer.ResetMode.RECALIBRATE_IMU);
+
+    public static PinpointConfig teleOpLocalizerConfig =
+            createLocalizerConfig(PinpointLocalizer.ResetMode.NONE);
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
@@ -65,9 +78,18 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(59.91427712383642);
             }
     );
+
     public static Follower create(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
+                new Mecanum(h, drivetrainConfig),
+                new Foresight(foresightConfig)
+        );
+    }
+
+    public static Follower createTeleOp(HardwareMap h) {
+        return new Follower(
+                new PinpointLocalizer(h, teleOpLocalizerConfig),
                 new Mecanum(h, drivetrainConfig),
                 new Foresight(foresightConfig)
         );
