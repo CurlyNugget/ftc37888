@@ -23,8 +23,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class AllTeleOp extends LinearOpMode {
 
     // Drive Speed presets
-    private static final double FAST_SPEED = 1.0;
-    private static final double SLOW_SPEED = 0.5;
+    private static final double FAST_SPEED = 0.85;
+    private static final double SLOW_SPEED = 0.55;
     private static final double STICK_DEADBAND = 0.08;
 
     // Auto-move target coordinates (inches, degrees)
