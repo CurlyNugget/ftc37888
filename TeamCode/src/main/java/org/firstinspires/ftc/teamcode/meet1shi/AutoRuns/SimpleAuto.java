@@ -18,8 +18,7 @@ public class SimpleAuto extends LinearOpMode {
     private DcMotorEx backRight = null;
 
     // Shooter Constants & Tuning (matches ShooterTesting / intakeShoot)
-    private static final double TARGET_RPM = 2900.0;
-    private static final double READY_TOLERANCE_RPM = 40.0;
+    private static final double TARGET_RPM = 2850.0;
     private static final double SHOOTER_TICKS_PER_REV = 28.0;
 
     private static final double SHOOTER_KP = 180.0;
@@ -32,8 +31,9 @@ public class SimpleAuto extends LinearOpMode {
     private static final double FEED_SERVO_STOP = 0.0;
     private static final double FEED_DURATION_SECONDS = 15.0;
 
-    // Time-based movement durations (adjust these during practice to hit ~10in strafe and ~30in forward)
-    private static final double STRAFE_TIME_SECONDS = 1.5;
+    // Movement & Ramp durations
+    private static final double STRAFE_TIME_SECONDS = 1.2; // Adjusted for ~8 inches left strafe
+    private static final double RAMP_UP_TIME_SECONDS = 5.0; // 5 seconds for flywheel to ramp up to 2850 RPM
     private static final double FORWARD_TIME_SECONDS = 2.5;
     private static final double DRIVE_POWER = 0.5;
 
@@ -79,29 +79,32 @@ public class SimpleAuto extends LinearOpMode {
 
         if (!opModeIsActive()) return;
 
-        // Phase 1: Ramp up shooter to TARGET_RPM (2900 RPM) and wait until ready
-        telemetry.addData("Status", "Ramping up shooter to 2900 RPM...");
+        // Phase 1: Strafe left for 8 inches
+        telemetry.addLine("Strafing left for 8 inches...");
+        telemetry.update();
+        strafeLeft(DRIVE_POWER, STRAFE_TIME_SECONDS);
+
+        // Phase 2: Give 5 seconds for the flywheel to ramp up to 2850 RPM
+        telemetry.addData("Status", "Ramping up shooter to 2850 RPM for 5 seconds...");
         telemetry.update();
 
         double targetTicksPerSec = shooterRpmToTicksPerSec(TARGET_RPM);
         shooterMotor.setVelocity(targetTicksPerSec);
 
-        while (opModeIsActive()) {
-            double actualRpm = shooterTicksPerSecToRpm(shooterMotor.getVelocity());
-            double errorRpm = TARGET_RPM - actualRpm;
+        ElapsedTime rampTimer = new ElapsedTime();
+        rampTimer.reset();
 
-            telemetry.addData("Shooter Status", Math.abs(errorRpm) <= READY_TOLERANCE_RPM ? "READY (AT SPEED)" : "RAMPING");
+        while (opModeIsActive() && rampTimer.seconds() < RAMP_UP_TIME_SECONDS) {
+            shooterMotor.setVelocity(targetTicksPerSec);
+            double actualRpm = shooterTicksPerSecToRpm(shooterMotor.getVelocity());
+            telemetry.addData("Flywheel Ramping", "Time remaining: %.1f s", RAMP_UP_TIME_SECONDS - rampTimer.seconds());
             telemetry.addData("Target RPM", "%.0f", TARGET_RPM);
             telemetry.addData("Actual RPM", "%.1f", actualRpm);
             telemetry.update();
-
-            if (Math.abs(errorRpm) <= READY_TOLERANCE_RPM) {
-                break;
-            }
         }
 
-        // Phase 2: Run feedThruServo for 15 seconds while maintaining shooter speed
-        telemetry.addLine("Shooter at speed! Running feedThruServo for 15 seconds...");
+        // Phase 3: Run feedThruServo for 15 seconds while maintaining shooter speed (2850 RPM)
+        telemetry.addLine("Flywheel at speed! Running feedThruServo for 15 seconds...");
         telemetry.update();
 
         feedServo.setPower(FEED_SERVO_ACTIVE);
@@ -119,11 +122,6 @@ public class SimpleAuto extends LinearOpMode {
         // Stop feed servo and shooter motor
         feedServo.setPower(FEED_SERVO_STOP);
         shooterMotor.setPower(0.0);
-
-        // Phase 3: Strafe left using timer
-        telemetry.addLine("Strafing left...");
-        telemetry.update();
-        strafeLeft(DRIVE_POWER, STRAFE_TIME_SECONDS);
 
         // Phase 4: Drive forward using timer
         telemetry.addLine("Driving forward...");
@@ -156,12 +154,11 @@ public class SimpleAuto extends LinearOpMode {
         ElapsedTime timer = new ElapsedTime();
         timer.reset();
 
-        // Mecanum strafe left power distribution:
-        // FL: negative, BL: positive, FR: positive, BR: negative
-        frontLeft.setPower(-power);
-        backLeft.setPower(power);
-        frontRight.setPower(power);
-        backRight.setPower(-power);
+        // Corrected strafe left power distribution (ensures robot goes left instead of right)
+        frontLeft.setPower(power);
+        backLeft.setPower(-power);
+        frontRight.setPower(-power);
+        backRight.setPower(power);
 
         while (opModeIsActive() && timer.seconds() < seconds) {
             telemetry.addData("Strafing Left", "Time: %.2f / %.2f s", timer.seconds(), seconds);
