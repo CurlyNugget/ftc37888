@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "SimpleAuto", group = "Autonomous")
+@Autonomous(name = "Testing Auto Run", group = "Autonomous")
 public class SimpleAuto extends LinearOpMode {
 
     // Drivetrain Motors

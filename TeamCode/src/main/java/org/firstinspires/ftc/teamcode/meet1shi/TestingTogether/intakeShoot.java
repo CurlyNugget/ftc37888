@@ -19,7 +19,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name = "Intake & Shooter Combined (with Drive)", group = "TeleOp")
+@TeleOp(name = "Testing Together", group = "TeleOp")
 public class intakeShoot extends LinearOpMode {
 
     // Drive Speed presets
