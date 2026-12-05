@@ -22,10 +22,10 @@ public class ShooterTesting extends LinearOpMode {
 
     // Velocity PIDF coefficients (Control Hub hardware PIDF loop in RUN_USING_ENCODER)
     // High kP snaps RPM back quickly after a ball shoots; kD damps overshoot; kF holds steady 1400 RPM; kI = 0 avoids spin-up windup.
-    private static final double SHOOTER_KP = 180.0;
+    private static final double SHOOTER_KP = 280.0;
     private static final double SHOOTER_KI = 0.0;
-    private static final double SHOOTER_KD = 1.0;
-    private static final double SHOOTER_KF = 19.1;
+    private static final double SHOOTER_KD = 2.0;
+    private static final double SHOOTER_KF = 21.0;
 
     @Override
     public void runOpMode() {

@@ -22,10 +22,10 @@ public class SimpleAuto extends LinearOpMode {
     private static final double TARGET_RPM = 2850.0;
     private static final double SHOOTER_TICKS_PER_REV = 28.0;
 
-    private static final double SHOOTER_KP = 180.0;
+    private static final double SHOOTER_KP = 280.0;
     private static final double SHOOTER_KI = 0.1;
-    private static final double SHOOTER_KD = 1.0;
-    private static final double SHOOTER_KF = 19.1;
+    private static final double SHOOTER_KD = 2.0;
+    private static final double SHOOTER_KF = 21.0;
 
     // Feed Thru CRServo Constants
     private static final double FEED_SERVO_ACTIVE = -1.0;

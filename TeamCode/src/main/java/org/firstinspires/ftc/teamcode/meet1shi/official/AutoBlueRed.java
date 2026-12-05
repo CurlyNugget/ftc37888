@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "MEET 1: Auto (Red/Blue 1 Tip)", group = "0")
+@Autonomous(name = "MEET 1: Auto (3 Balls, 1 DIH)", group = "0")
 public class AutoBlueRed extends LinearOpMode {
 
     // Drivetrain Motors
@@ -19,13 +19,13 @@ public class AutoBlueRed extends LinearOpMode {
 
     // Shooter Constants & Tuning (matches ShooterTesting / intakeShoot)
     private static final double INTAKE_POWER = 1.0;
-    private static final double TARGET_RPM = 2850.0;
+    private static final double TARGET_RPM = 2950.0;
     private static final double SHOOTER_TICKS_PER_REV = 28.0;
 
-    private static final double SHOOTER_KP = 180.0;
+    private static final double SHOOTER_KP = 280.0;
     private static final double SHOOTER_KI = 0.1;
-    private static final double SHOOTER_KD = 1.0;
-    private static final double SHOOTER_KF = 19.1;
+    private static final double SHOOTER_KD = 2.0;
+    private static final double SHOOTER_KF = 21.0;
 
     // Feed Thru CRServo Constants
     private static final double FEED_SERVO_ACTIVE = -1.0;
@@ -33,9 +33,9 @@ public class AutoBlueRed extends LinearOpMode {
     private static final double FEED_DURATION_SECONDS = 15.0;
 
     // Movement & Ramp durations
-    private static final double STRAFE_TIME_SECONDS = 1.35; // ~9 inches left strafe
-    private static final double RAMP_UP_TIME_SECONDS = 5.0; // 5 seconds for flywheel to charge / ramp up
-    private static final double BACKWARD_TIME_SECONDS = 2.7; // ~32 inches backward
+    private static final double STRAFE_TIME_SECONDS = 1.55; // ~9 inches left strafe
+    private static final double RAMP_UP_TIME_SECONDS = 6.0; // 5 seconds for flywheel to charge / ramp up
+    private static final double BACKWARD_TIME_SECONDS = 2.72; // ~32 inches backward
     private static final double DRIVE_POWER = 0.5;
 
     @Override

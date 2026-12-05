@@ -57,10 +57,10 @@ public class intakeShoot extends LinearOpMode {
     private static final double READY_TOLERANCE_RPM = 40.0;
     private static final double TICKS_PER_REV = 28.0;
 
-    private static final double SHOOTER_KP = 220.0;
+    private static final double SHOOTER_KP = 280.0;
     private static final double SHOOTER_KI = 0.1;
-    private static final double SHOOTER_KD = 1.0;
-    private static final double SHOOTER_KF = 20.5;
+    private static final double SHOOTER_KD = 2.0;
+    private static final double SHOOTER_KF = 21.0;
 
     @Override
     public void runOpMode() {
